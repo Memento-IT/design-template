@@ -16,9 +16,10 @@
 @import './profil/tokens.css';
 
 /*
- * The company's faces, from fonts/: only files whose licence allows them to be shared, with the
- * licence beside them (README, «Fonts»). A licensed face is not committed: the apps serve it
- * themselves under the same family name, and this stays empty.
+ * The company's faces, from fonts/, every one the profile lists with files here (a display face
+ * included): only files whose licence allows them to be shared, with the licence beside them
+ * (README, «Fonts»). A licensed face is not committed: the apps serve it themselves under the
+ * same family name, and this stays empty.
  *
  * TODO(design-repo): Example uses the kit's own Inter, which @memento/ui/theme.css declares as
  * 'Inter Variable' from its own fonts/, so there is nothing to declare. A company's looks like:
@@ -36,7 +37,8 @@
  * The kit's faces are Tailwind theme variables (its own `@theme inline`); a later `@theme inline`
  * wins, so Tailwind's `font-sans` and the body (`font-family: var(--font-sans)`) take the
  * company's face. The family named first is profil/tokens.json's `font.sans` (test/tokens.spec.ts
- * checks it); `--font-mono` likewise, only when the profile has a `font.mono`.
+ * checks it); `--font-mono` likewise, only when the profile has a `font.mono`. Nothing else: the
+ * kit reads these two, and the profile's other faces are tokens.css's --profil-font-*.
  *
  * TODO(design-repo): the company's family first. Example's is the kit's Inter, by the name the
  * kit's @font-face gives it.

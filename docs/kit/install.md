@@ -21,7 +21,8 @@ pnpm add openvue tailwindcss tw-animate-css vue
 ```
 
 `vue-router` is optional: only the parts that take a route (`Breadcrumb`, `DropdownMenu` items
-with `to`) need it.
+with `to`) need it. If this repository is private, the app's CI and its image build need a token
+to install it: [When the design repo is private](#when-the-design-repo-is-private).
 
 ## 2. The stylesheet
 
@@ -84,6 +85,45 @@ import logo from '@example/design/logo/example-logo-on-light.svg';
 One subpath per part of the kit (`@memento/ui/button`, `@memento/ui/dialog`, …); the logos,
 fonts and profile from this package (`@example/design/logo/…`, `/fonts/…`, `/profil/…`).
 Colours are the kit's tokens, never the profile's hexes: those are for things outside the kit.
+
+## When the design repo is private
+
+A developer installs it with their own access. Everywhere else the app is installed, its CI (the
+PR check, the full suite) and its image build, git needs a token: pnpm fetches a private git
+dependency with git.
+
+- **The token** reads this repository and nothing else: *Contents: read* on it alone, a
+  fine-grained token of a service identity or a GitHub App's, never a person's.
+- **It is an Actions secret** of the app (`DESIGN_REPO_TOKEN` here), although the handbook keeps
+  CI secrets in Infisical: the image build's `build-secrets` come from the calling workflow's
+  secrets, and a value a step read from Infisical cannot reach them.
+- **Git takes it through a URL rewrite** for this repository's address only, so nothing else the
+  app installs changes hands. A CI step before `pnpm install`:
+
+```yaml
+- name: Read access to the design repo
+  env:
+    DESIGN_REPO_TOKEN: ${{ secrets.DESIGN_REPO_TOKEN }}
+  run: |
+    url="https://x-access-token:${DESIGN_REPO_TOKEN}@github.com/Example/design"
+    git config --global "url.${url}.insteadOf" "https://github.com/Example/design"
+    git config --global --add "url.${url}.insteadOf" "ssh://git@github.com/Example/design"
+```
+
+- **In the image build it is a BuildKit secret**, never a build argument: an argument is kept in
+  the image's history. The handbook's `publish-image.yml` takes it as `build-secrets`
+  (`design_repo_token=…`); the build stage has git, and the rewrite lives for the one `RUN` that
+  installs, through git's environment, so no layer keeps it:
+
+```dockerfile
+RUN apk add --no-cache git
+RUN --mount=type=secret,id=design_repo_token \
+    url="https://x-access-token:$(cat /run/secrets/design_repo_token)@github.com/Example/design" && \
+    GIT_CONFIG_COUNT=2 \
+    GIT_CONFIG_KEY_0="url.${url}.insteadOf" GIT_CONFIG_VALUE_0="https://github.com/Example/design" \
+    GIT_CONFIG_KEY_1="url.${url}.insteadOf" GIT_CONFIG_VALUE_1="ssh://git@github.com/Example/design" \
+    pnpm install --frozen-lockfile
+```
 
 ## FilmStudio
 

@@ -34,17 +34,28 @@ describe("the brand profile", () => {
         expect(checkBrand(tokens.brand).filter((c: { ok: boolean }) => !c.ok)).toEqual([]);
     });
 
-    it("every file the profile names is in the repo", () => {
-        const logos = [...tokens.logo.files.map((l: { file: string }) => l.file), tokens.logo.site.light, tokens.logo.site.dark];
-        const fonts = entries(tokens.font).flatMap(([, f]: [string, { files: string | string[] | null }]) => (f.files === null ? [] : [f.files].flat()));
-        for (const path of [...logos, ...fonts]) expect(inRepo(path), path).toBe(true);
+    it("every logo and face the profile lists is in the repo, with what it is for", () => {
+        const logos: Array<{ file: string; ground: string; use: string }> = tokens.logo.files;
+        expect(logos.length).toBeGreaterThan(0);
+        for (const logo of logos) {
+            expect(["light", "dark", "any"], logo.file).toContain(logo.ground);
+            expect(logo.use, logo.file).toBeTruthy();
+        }
+        // Words a reader can measure, or null: the company has not set one.
+        expect(tokens.logo.clearSpace === null || (typeof tokens.logo.clearSpace === "string" && tokens.logo.clearSpace !== "")).toBe(true);
+        const faces = entries(tokens.font) as Array<[string, { use: string; files: string | string[] | null }]>;
+        for (const [name, face] of faces) expect(face.use, name).toBeTruthy();
+        const fonts = faces.flatMap(([, f]) => (f.files === null ? [] : [f.files].flat()));
+        // `site` may leave a theme out (logos.ts then picks another file).
+        for (const path of [...logos.map(l => l.file), ...Object.values<string>(tokens.logo.site ?? {}), ...fonts]) expect(inRepo(path), path).toBe(true);
     });
 
-    it("theme.css gives the kit's faces the profile's families", () => {
+    it("theme.css gives the kit's faces the profile's families, and sets no other", () => {
         const face = (name: string) => new RegExp(`^\\s*--font-${name}:\\s*([^;]+);`, "m").exec(theme)?.[1];
         expect(face("sans")).toContain(`'${tokens.font.sans.family}'`);
         if (tokens.font.mono) expect(face("mono")).toContain(`'${tokens.font.mono.family}'`);
         else expect(face("mono")).toBeUndefined();
+        expect([...theme.matchAll(/^\s*--font-([\w-]+):/gm)].map(m => m[1]).filter(name => name !== "sans" && name !== "mono")).toEqual([]);
     });
 });
 

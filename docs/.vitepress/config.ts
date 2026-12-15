@@ -60,7 +60,10 @@ function* sections (file: string, html: string) {
 }
 
 export default defineConfig({
-    lang: "en",
+    // TODO(design-repo): the language of the company's people, which the site is written in
+    // (docs/WRITING.md), as a BCP 47 tag ("nb", "sv", "en-GB"); the theme's own words (Layout,
+    // SiteNav, SiteSearch, nav.ts) are in it too.
+    lang: "en-GB",
     title: `${COMPANY} design`,
     titleTemplate: `:title · ${COMPANY} design`,
     description: `${COMPANY}'s design: the logo, the colours and the type, and the kit its apps are built from, in its theme.`,

@@ -46,22 +46,37 @@ The rest (OpenVue, `@memento/ui/vite`, the `<head>` script) is the kit's own set
 and this site's Install page, which has it all in order. A FilmStudio brand pack's
 `studio.theme` is `brand`'s `hue`, `chroma` and `primary`, as they are.
 
+**A private design repo** needs a token wherever an app installs it without a person's own
+access: the app's CI (its PR check and full suite) and its image build. pnpm fetches a private
+git dependency with git, so the token goes to git, as a URL rewrite for this repository only. It
+is read-only (*Contents: read* on this repository alone, a fine-grained token of a service
+identity or a GitHub App's, never a person's), kept as an Actions secret of the app, and reaches
+the image build as a BuildKit secret, never a build argument: the Install page has the steps.
+
 ## Releases
 
 A release is a tag (`v0.2.0`) and the version in `package.json`; apps pin the tag and move it
-when they want the change. A push to `main` publishes the site and reaches no app. A release that
-moves the kit (`@memento/ui`'s tag in `package.json`) says so: an app moves both pins together.
+when they want the change. A push to `main` runs the full suite and, once Dokploy is set up,
+publishes the site's image and redeploys it (CLAUDE.md, «Deploy»); it reaches no app. A release
+that moves the kit (`@memento/ui`'s tag in `package.json`) says so: an app moves both pins
+together.
 
 ## Fonts
 
 `fonts/` holds a face only when its licence allows it to be shared (OFL and the like), with the
 licence file beside it; `font.*.files` in `profil/tokens.json` names the files and `theme.css`
 declares them. A licensed face is never committed, in a public repository or a private one: the
-profile names its family, each app serves the files itself, and the site's build fetches them from
-where the company keeps them (aadalen-design's way: a private image named by a Dokploy build
-argument, copied into a folder `.gitignore` refuses), falling back to the kit's face without them.
+profile names its family, each app serves the files itself, and the site's image build fetches
+them from where the company keeps them (aadalen-design's way: a private image named by a build
+argument, which the release workflow passes, copied into a folder `.gitignore` refuses), falling
+back to the kit's face without them. A face is listed with what it is for (`use`): the main one
+(`sans`), an optional `mono`, and any other the manual names (a display or on-air face);
+`theme.css` sets only the two the kit reads.
 
 ## Starting a company's repo
+
+**A company's repo deletes this section, table included, once it is filled in**: it names every
+placeholder, so while it is here the placeholder searches below never come back empty.
 
 A company's design repo starts from this template, never from an empty folder, and the
 `design-repo` skill fills it in from the company's brand manual and logo pack:
@@ -85,9 +100,10 @@ or carries the name `Example` (`grep -rnw Example --exclude-dir=node_modules .`)
 | `docs/.vitepress/config.ts`, `docs/public/favicon.svg` | a placeholder icon | the pack's icons |
 | `docs/**/*.md` | `::: warning TODO(design-repo)` blocks, each saying what the section must hold | the company's words, then the block removed |
 | `docs/demos/HomeHero.vue`, `docs/kit/demos/*.vue` | examples from a made-up trading company | the company's own world |
-| `docs/profile/demos/LogoClearSpace.vue`, `LogoDont.vue` | a quarter of the height; three generic don'ts | the manual's clear space and don'ts |
+| `docs/profile/demos/LogoClearSpace.vue`, `LogoDont.vue` | a quarter of the height; the three don'ts that follow from the logo as delivered | the manual's clear space (or `clearSpace: null`), and only the don'ts it adds |
+| `docs/.vitepress/config.ts` | `lang: "en-GB"` | the language of the company's people, and the theme's own words in it |
 | `docs/kit/install.md`, this README | `github:Example/design`, `design.example.com` | the repository and the site's address |
-| `CLAUDE.md` | the site's address, the Dokploy server, project and app, the sign-in, the consumers | the company's |
+| `CLAUDE.md` | the site's address, the Dokploy server, project and app, the sign-in, the consumers | the company's; the Actions variables and Infisical folder it lists are set up then |
 | `deploy/oauth2-proxy.cfg` | Entra ID | as it is; the environment (CLAUDE.md, «Deploy») holds the company's values |
 
 ## Commands
@@ -98,6 +114,6 @@ pnpm brand '#0F766E' --write   # the theme for a main colour, its checks, writte
 pnpm brand --check             # check the theme in profil/tokens.json against the kit
 pnpm tokens                    # after editing profil/tokens.json: regenerate profil/tokens.css
 pnpm check                     # lint + typecheck + tests
-pnpm docs:dev                  # the site on http://localhost:5393
+pnpm docs:dev                  # the site on http://localhost:5393 (PORT=… for another port)
 pnpm docs:build && pnpm test:gates   # the site as deployed, then axe on every page
 ```

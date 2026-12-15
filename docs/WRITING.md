@@ -55,13 +55,15 @@ company's.)
 
 ## Words
 
-- English, plain, British spelling (colour, centre).
+- The language of the company's people, the one `lang` names in `docs/.vitepress/config.ts`, and
+  the site's own words with it (the menu, the search, the top bar). In English: plain, with
+  British spelling (colour, centre).
 - The demos' data is the company's world: its customers, its products, its people.
 - Never invent a rule. A rule comes from the company's brand manual (through
   `profil/tokens.json`), the README, CLAUDE.md, or the kit's own site.
 
 ## Placeholders
 
-A page made from the template says what the company's version must hold in a
-`::: warning TODO(design-repo)` block. Replace the section and remove the block; never leave the
-block on a page that holds the company's own content.
+A page made from the template says what the company's version must hold in a warning block
+titled with the placeholder marker the README names. Replace the section and remove the block;
+never leave one on a page that holds the company's own content.

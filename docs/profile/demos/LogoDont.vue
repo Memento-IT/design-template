@@ -1,25 +1,29 @@
 <script setup lang="ts">
 import { X } from "lucide-vue-next";
 
-import tokens from "../../../profil/tokens.json";
-import { logoUrl } from "../../.vitepress/theme/logos";
+import { mainLogo } from "../../.vitepress/theme/logos";
 import { COMPANY } from "../../.vitepress/site";
 
 /**
- * Three ways to spoil a logo, drawn so the reader recognises them. TODO(design-repo): the
- * company's manual may name others; draw the ones it names.
+ * Three ways to spoil a logo, drawn so the reader recognises them, each on the logo's own ground.
+ * They follow from the repo's own rule, the logo as delivered: never stretched, recoloured or
+ * redrawn. TODO(design-repo): keep these three; add a don't only when the company's manual names
+ * it, never one of our own.
  */
-const logo = logoUrl(tokens.logo.site.light);
+const logo = mainLogo();
 </script>
 
 <template>
   <div class="grid gap-4 sm:grid-cols-3">
     <figure class="m-0 flex flex-col overflow-hidden rounded-xl border border-border bg-card">
-      <div class="light flex h-28 items-center justify-center overflow-hidden bg-background px-6">
+      <div
+        class="flex h-28 items-center justify-center overflow-hidden bg-background px-6"
+        :class="logo.ground"
+      >
         <img
           alt=""
           class="h-8 w-auto"
-          :src="logo"
+          :src="logo.src"
           style="transform: scaleX(1.45)"
         >
       </div>
@@ -31,11 +35,14 @@ const logo = logoUrl(tokens.logo.site.light);
       </figcaption>
     </figure>
     <figure class="m-0 flex flex-col overflow-hidden rounded-xl border border-border bg-card">
-      <div class="light flex h-28 items-center justify-center overflow-hidden bg-background px-6">
+      <div
+        class="flex h-28 items-center justify-center overflow-hidden bg-background px-6"
+        :class="logo.ground"
+      >
         <img
           alt=""
           class="h-8 w-auto"
-          :src="logo"
+          :src="logo.src"
           style="filter: invert(40%) sepia(90%) saturate(600%) hue-rotate(300deg)"
         >
       </div>
@@ -47,7 +54,10 @@ const logo = logoUrl(tokens.logo.site.light);
       </figcaption>
     </figure>
     <figure class="m-0 flex flex-col overflow-hidden rounded-xl border border-border bg-card">
-      <div class="light flex h-28 items-center justify-center overflow-hidden bg-background px-6">
+      <div
+        class="flex h-28 items-center justify-center overflow-hidden bg-background px-6"
+        :class="logo.ground"
+      >
         <span
           aria-hidden="true"
           class="font-serif text-2xl text-primary italic"
@@ -57,7 +67,7 @@ const logo = logoUrl(tokens.logo.site.light);
         <X
           aria-hidden="true"
           class="size-4 text-destructive"
-        /> Typed instead, in another font
+        /> Redrawn: the name typed in another font
       </figcaption>
     </figure>
   </div>
