@@ -15,7 +15,8 @@ Example's design repo: its brand profile, its theme over Memento IT's Vue kit
   `--brand-hue`, `--brand-chroma` and `--brand-primary` (every colour the kit draws is worked out
   from them) and the company's faces.
 - **The design site**: `docs/`, the profile and the kit in this theme, at
-  `https://design.example.com` behind the company's sign-in.
+  `https://design.example.com`, behind the company's sign-in or open to anyone, as the company
+  chose (CLAUDE.md, «Deploy»).
 
 ## Taking the theme in an app
 
@@ -50,8 +51,9 @@ and this site's Install page, which has it all in order. A FilmStudio brand pack
 access: the app's CI (its PR check and full suite) and its image build. pnpm fetches a private
 git dependency with git, so the token goes to git, as a URL rewrite for this repository only. It
 is read-only (*Contents: read* on this repository alone, a fine-grained token of a service
-identity or a GitHub App's, never a person's), kept as an Actions secret of the app, and reaches
-the image build as a BuildKit secret, never a build argument: the Install page has the steps.
+identity or a GitHub App's, never a person's), kept in the app's folder of Infisical's `ci`
+environment like its other CI secrets, and reaches the image build as a BuildKit secret, never a
+build argument: the Install page has the steps.
 
 ## Releases
 
@@ -104,6 +106,7 @@ or carries the name `Example` (`grep -rnw Example --exclude-dir=node_modules .`)
 | `docs/.vitepress/config.ts` | `lang: "en-GB"` | the language of the company's people, and the theme's own words in it |
 | `docs/kit/install.md`, this README | `github:Example/design`, `design.example.com` | the repository and the site's address |
 | `CLAUDE.md` | the site's address, the Dokploy server, project and app, the sign-in, the consumers | the company's; the Actions variables and Infisical folder it lists are set up then |
+| `Dockerfile`, `deploy/`, `.github/workflows/release.yml` | both ways of serving the site, `target: signed-in` | the one for who may see it, the other's stage and file deleted (CLAUDE.md, «Deploy») |
 | `deploy/oauth2-proxy.cfg` | Entra ID | as it is; the environment (CLAUDE.md, «Deploy») holds the company's values |
 
 ## Commands

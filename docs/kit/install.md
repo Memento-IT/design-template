@@ -94,16 +94,25 @@ dependency with git.
 
 - **The token** reads this repository and nothing else: *Contents: read* on it alone, a
   fine-grained token of a service identity or a GitHub App's, never a person's.
-- **It is an Actions secret** of the app (`DESIGN_REPO_TOKEN` here), although the handbook keeps
-  CI secrets in Infisical: the image build's `build-secrets` come from the calling workflow's
-  secrets, and a value a step read from Infisical cannot reach them.
+- **It is a CI secret of the app**, in the app's folder of Infisical's `ci` environment
+  (`DESIGN_REPO_TOKEN` in `ci:/<the app's repo>`), as the handbook's `deploy.md` keeps every CI
+  secret: GitHub stores none. A job reads it with its GitHub OIDC token (`id-token: write`); the
+  identity's claims must allow the app's pull requests too (`repo:<owner>/<app>:pull_request`),
+  since the PR check installs.
 - **Git takes it through a URL rewrite** for this repository's address only, so nothing else the
-  app installs changes hands. A CI step before `pnpm install`:
+  app installs changes hands. Two steps before `pnpm install`:
 
 ```yaml
+- name: CI secrets from Infisical
+  uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
+  with:
+    method: oidc
+    identity-id: ${{ vars.INFISICAL_IDENTITY_ID }}
+    domain: ${{ vars.INFISICAL_URL }}
+    project-id: ${{ vars.INFISICAL_PROJECT_ID }}
+    env-slug: ci
+    secret-path: /<the app's repo>
 - name: Read access to the design repo
-  env:
-    DESIGN_REPO_TOKEN: ${{ secrets.DESIGN_REPO_TOKEN }}
   run: |
     url="https://x-access-token:${DESIGN_REPO_TOKEN}@github.com/Example/design"
     git config --global "url.${url}.insteadOf" "https://github.com/Example/design"
@@ -111,9 +120,26 @@ dependency with git.
 ```
 
 - **In the image build it is a BuildKit secret**, never a build argument: an argument is kept in
-  the image's history. The handbook's `publish-image.yml` takes it as `build-secrets`
-  (`design_repo_token=…`); the build stage has git, and the rewrite lives for the one `RUN` that
-  installs, through git's environment, so no layer keeps it:
+  the image's history. The handbook's `publish-image.yml` reads it from the same folder and mounts
+  it (`secret-envs`):
+
+```yaml
+image:
+  needs: suite
+  permissions: { contents: read, packages: write, id-token: write }
+  uses: Dr-Wade/handbook/.github/workflows/publish-image.yml@workflows-v1
+  with:
+    service: app
+    tag: latest
+    infisical-url: ${{ vars.INFISICAL_URL }}
+    infisical-project-id: ${{ vars.INFISICAL_PROJECT_ID }}
+    infisical-identity-id: ${{ vars.INFISICAL_IDENTITY_ID }}
+    infisical-ci-path: /<the app's repo>
+    secret-envs: design_repo_token=DESIGN_REPO_TOKEN
+```
+
+The build stage has git, and the rewrite lives for the one `RUN` that installs, through git's
+environment, so no layer keeps it:
 
 ```dockerfile
 RUN apk add --no-cache git

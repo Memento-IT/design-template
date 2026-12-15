@@ -67,7 +67,7 @@ export default defineConfig({
     title: `${COMPANY} design`,
     titleTemplate: `:title · ${COMPANY} design`,
     description: `${COMPANY}'s design: the logo, the colours and the type, and the kit its apps are built from, in its theme.`,
-    // oauth2-proxy serves the files as they are: links end in .html.
+    // The server (oauth2-proxy or nginx, deploy/) serves the files as they are: links end in .html.
     cleanUrls: false,
     // The writers' guide for the site itself, not a page of it.
     srcExclude: ["WRITING.md"],
