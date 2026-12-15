@@ -1,0 +1,21 @@
+{
+    // The same compiler options as the apps that import the kit's source, so the site's demos check
+    // here as they would inside an app. `pnpm typecheck` runs vue-tsc, so `.vue` files are checked.
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "lib": ["ES2022", "DOM", "DOM.Iterable"],
+        "types": ["node", "vite/client"],
+        "jsx": "preserve",
+        "strict": true,
+        "noUncheckedIndexedAccess": true,
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true,
+        "esModuleInterop": true,
+        "resolveJsonModule": true,
+        "noEmit": true
+    },
+    // The tests and the design site (docs/): its theme and demos use the kit as an app does.
+    "include": ["test/**/*", "*.config.ts", "docs/**/*.ts", "docs/**/*.vue", "docs/.vitepress/**/*.ts", "docs/.vitepress/**/*.vue"]
+}

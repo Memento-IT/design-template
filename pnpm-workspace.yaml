@@ -1,0 +1,12 @@
+# One package (the company's profile and theme) and its design site (docs/), no workspaces.
+
+# Packages allowed to run install scripts; every other one is skipped.
+allowBuilds:
+  esbuild: true
+  vue-demi: false
+
+# A version must be a day old before it is installed: most malicious releases are caught and
+# unpublished within hours. Our own packages are exempt.
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - '@drwade/eslint-config'

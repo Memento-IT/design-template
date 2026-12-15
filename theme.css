@@ -1,0 +1,46 @@
+/*
+ * Example's theme over @memento/ui. An app imports it right after the kit's own:
+ *
+ *   @import 'tailwindcss';
+ *   @import 'tw-animate-css';
+ *   @import '@memento/ui/theme.css';
+ *   @import '@example/design/theme.css';
+ *   @source '../node_modules/@memento/ui/src';
+ *
+ * A company is only a theme over the one kit: the kit's three --brand-* values (from
+ * profil/tokens.css, generated from profil/tokens.json) and its faces. Nothing else is set here:
+ * every colour the kit draws is worked out from the three, with lightnesses tuned for WCAG AA in
+ * light and dark, so a company changes its hue and chroma through `pnpm brand`, never a token.
+ * The --profil-* palette comes along for things outside the kit (a mail, a print, a slide).
+ */
+@import './profil/tokens.css';
+
+/*
+ * The company's faces, from fonts/: only files whose licence allows them to be shared, with the
+ * licence beside them (README, «Fonts»). A licensed face is not committed: the apps serve it
+ * themselves under the same family name, and this stays empty.
+ *
+ * TODO(design-repo): Example uses the kit's own Inter, which @memento/ui/theme.css declares as
+ * 'Inter Variable' from its own fonts/, so there is nothing to declare. A company's looks like:
+ *
+ * @font-face {
+ *   font-family: 'Example Sans';
+ *   src: url('./fonts/ExampleSans-Variable.woff2') format('woff2');
+ *   font-weight: 100 900;
+ *   font-style: normal;
+ *   font-display: swap;
+ * }
+ */
+
+/*
+ * The kit's faces are Tailwind theme variables (its own `@theme inline`); a later `@theme inline`
+ * wins, so Tailwind's `font-sans` and the body (`font-family: var(--font-sans)`) take the
+ * company's face. The family named first is profil/tokens.json's `font.sans` (test/tokens.spec.ts
+ * checks it); `--font-mono` likewise, only when the profile has a `font.mono`.
+ *
+ * TODO(design-repo): the company's family first. Example's is the kit's Inter, by the name the
+ * kit's @font-face gives it.
+ */
+@theme inline {
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
