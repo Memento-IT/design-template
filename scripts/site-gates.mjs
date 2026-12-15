@@ -52,19 +52,23 @@ if (!await up()) {
     process.exit(3);
 }
 
-/** The states a page alone does not show: [page, name, what to do]. */
+/**
+ * The states a page alone does not show: [page, name, what to do]. They find what they press by
+ * the demos' data-testid and the page's own title, never by words a company's site rewrites.
+ */
 const STATES = [
     ["/index.html", "search", async page => {
+        const title = (await page.locator("main h1").textContent())?.trim() ?? "";
         await page.keyboard.press("Control+k");
-        await page.getByRole("combobox").fill("colour");
+        await page.getByRole("combobox").fill(title);
         await page.waitForSelector("[data-slot=command-item]");
     }],
     ["/kit/gallery.html", "dialog", async page => {
-        await page.getByRole("button", { name: "Change the reference" }).click();
+        await page.getByTestId("gallery-dialog-trigger").click();
         await page.waitForSelector("[data-slot=dialog-content]");
     }],
     ["/kit/gallery.html", "menu", async page => {
-        await page.getByRole("button", { name: "More actions for order 1042" }).click();
+        await page.getByTestId("gallery-menu-trigger").click();
         await page.waitForSelector("[role=menu]");
     }]
 ];

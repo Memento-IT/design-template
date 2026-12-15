@@ -12,7 +12,7 @@ import TypeSpecimen from "./demos/TypeSpecimen.vue";
   <TypeSpecimen />
 </Demo>
 
-Example writes in **{{ profile.faces[0]?.family }}**: one family for headings, text and numbers.
+Example writes in **{{ profile.faces.find(face => face.key === "sans")?.family }}**: one family for headings, text and numbers.
 It is free (SIL Open Font License), so anyone may install it, from
 [Google Fonts](https://fonts.google.com/specimen/Inter) or [rsms.me/inter](https://rsms.me/inter/).
 
@@ -33,16 +33,16 @@ download, a licence the company holds, a system font) and which weights it uses 
   <thead><tr><th>Face</th><th>For</th><th>Licence</th><th>Files</th></tr></thead>
   <tbody>
     <tr v-for="face in profile.faces" :key="face.key">
-      <td>{{ face.family }}</td>
-      <td>{{ face.key === "mono" ? "Numbers, codes, tables" : "Everything" }}</td>
+      <td :style="{ fontFamily: face.css }">{{ face.family }}</td>
+      <td>{{ face.use }}</td>
       <td>{{ face.license }}</td>
       <td>{{ face.files.length ? "In the package, under fonts/" : "Not in this repository" }}</td>
     </tr>
   </tbody>
 </table>
 
-The apps set the same face as everything else, so a slide and a screen read alike. Sizes and
-weights in the apps are the kit's.
+The apps set the main face as everything else does, so a slide and a screen read alike. Sizes
+and weights in the apps are the kit's.
 
 ::: warning TODO(design-repo)
 The company's version says, for a licensed face, that its files are not here and who to ask
@@ -51,10 +51,12 @@ for them.
 
 ::: details For developers
 
-The faces are `profil/tokens.json` (`font`), which this page reads. `theme.css` sets the kit's
-`--font-sans` (and `--font-mono` when the profile has one) in an `@theme inline` block after the
-kit's, so Tailwind's `font-sans` and the body take the company's face; it declares the face's
-`@font-face` from `fonts/` when the files are there.
+The faces are `profil/tokens.json` (`font`), which this page reads, each with what it is for.
+The kit reads two: `theme.css` sets its `--font-sans` (and `--font-mono` when the profile has a
+`mono`) in an `@theme inline` block after the kit's, so Tailwind's `font-sans` and the body take
+the company's face, and sets nothing else. Any other face (a display or on-air face) is
+`--profil-font-<name>` in `profil/tokens.css`, for what is made outside the kit. `theme.css`
+declares each face's `@font-face` from `fonts/` when the files are there.
 
 Fonts are committed only when their licence allows them to be shared, with the licence file
 beside them. A licensed face is never committed: the apps serve its files themselves (fetched at

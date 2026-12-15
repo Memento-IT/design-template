@@ -7,11 +7,13 @@ import { data as profile } from "../profile.data";
 
 /**
  * Every logo the profile lists, each on the ground it is made for (`light` and `dark` pin a panel
- * to that theme, whatever the page's), with its file to download.
+ * to that theme, whatever the page's; a file for any ground is shown on light), with its file to
+ * download.
  */
 const logos = profile.logos.map(logo => {
     const fileName = logo.file.replace(/^logo\//, "");
-    return { ...logo, fileName, format: fileName.split(".").pop()?.toUpperCase() ?? "", src: logoUrl(logo.file) };
+    const panel = logo.ground === "dark" ? "dark" : "light";
+    return { ...logo, fileName, panel, format: fileName.split(".").pop()?.toUpperCase() ?? "", src: logoUrl(logo.file) };
 });
 </script>
 
@@ -24,7 +26,7 @@ const logos = profile.logos.map(logo => {
     >
       <div
         class="flex h-40 items-center justify-center bg-background px-8"
-        :class="logo.ground"
+        :class="logo.panel"
       >
         <img
           :alt="`${COMPANY} logo, ${logo.name.toLowerCase()}`"

@@ -33,9 +33,14 @@ const items: DropdownMenuEntry[] = [
 
 <template>
   <div class="flex flex-wrap items-center gap-3">
+    <!-- The data-testid hooks are how the site's gates open the dialog and the menu
+         (scripts/site-gates.mjs): keep them when the words change. -->
     <Dialog v-model:open="open">
       <DialogTrigger as-child>
-        <Button variant="outline">
+        <Button
+          data-testid="gallery-dialog-trigger"
+          variant="outline"
+        >
           Change the reference
         </Button>
       </DialogTrigger>
@@ -70,6 +75,7 @@ const items: DropdownMenuEntry[] = [
     >
       <Button
         aria-label="More actions for order 1042"
+        data-testid="gallery-menu-trigger"
         size="icon"
         variant="outline"
       >

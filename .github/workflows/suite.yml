@@ -1,0 +1,33 @@
+# The full suite: the PR check's lint, types and tests, the site's build, and its UI gates (axe on
+# every built page, light and dark, desktop and phone). Called by release.yml, which publishes only
+# after it passed, and by a PR labelled `full-ci` (the handbook's ci.md).
+name: Full suite
+
+on:
+  workflow_call:
+  pull_request:
+    types: [labeled, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  full:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'full-ci') ||
+      (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'full-ci'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm docs:build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:gates

@@ -29,9 +29,9 @@
         "typecheck": "vue-tsc -p tsconfig.json --noEmit",
         "test": "vitest run",
         "check": "pnpm lint && pnpm typecheck && pnpm test",
-        "docs:dev": "vitepress dev docs --port 5393",
+        "docs:dev": "vitepress dev docs --port ${PORT:-5393}",
         "docs:build": "vitepress build docs",
-        "docs:preview": "vitepress preview docs --port 5393",
+        "docs:preview": "vitepress preview docs --port ${PORT:-5393}",
         "test:gates": "node scripts/site-gates.mjs"
     },
     "dependencies": {

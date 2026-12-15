@@ -1,0 +1,67 @@
+# Push to main: the full suite, then the site's image to GHCR, then the Dokploy redeploy, which
+# pulls that image (the handbook's deploy.md: Dokploy never builds on the server). Nothing
+# publishes unless the suite passed. A repository without Dokploy set up (DOKPLOY_URL unset: the
+# template itself, a company's repo before its site exists) stops after the suite.
+#
+# No paths-ignore: the site is docs/ and its Markdown, so a change there is a release.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  # A first deploy once Dokploy is set up, through the same suite.
+  workflow_dispatch:
+
+# Merges in a row share a run: one runs, the newest waits, none is cancelled half way.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    uses: ./.github/workflows/suite.yml
+
+  # ghcr.io/<owner>/<repo>/site:latest and :<sha>, lower case.
+  image:
+    needs: suite
+    if: vars.DOKPLOY_URL != ''
+    permissions:
+      contents: read
+      packages: write
+      # publish-image.yml can log in to Infisical for a build secret. The site's build has none,
+      # but a called workflow gets no more than its caller grants.
+      id-token: write
+    uses: Dr-Wade/handbook/.github/workflows/publish-image.yml@workflows-v1
+    with:
+      service: site
+      tag: latest
+      # Who may see the site (CLAUDE.md, «Deploy»): `signed-in`, the company's people through
+      # oauth2-proxy, or `public`, anyone, through nginx. The Dockerfile's stage of that name.
+      target: signed-in
+
+  deploy:
+    needs: image
+    permissions:
+      contents: read
+      id-token: write   # Infisical login over OIDC, for DOKPLOY_TOKEN (ci:/) and the app's env
+    uses: Dr-Wade/handbook/.github/workflows/deploy-dokploy.yml@workflows-v1
+    with:
+      dokploy-url: ${{ vars.DOKPLOY_URL }}
+      application-id: ${{ vars.DOKPLOY_APP_ID }}
+      infisical-url: ${{ vars.INFISICAL_URL }}
+      infisical-project-id: ${{ vars.INFISICAL_PROJECT_ID }}
+      infisical-identity-id: ${{ vars.INFISICAL_IDENTITY_ID }}
+      # The signed-in site's env is its Infisical folder (production:/<repo>): each deploy writes
+      # one vault reference per secret in it, and stops first when one the sign-in needs is
+      # missing. Change a value in Infisical, never in Dokploy. A public site has no env: it drops
+      # these four lines.
+      infisical-environment: production
+      infisical-path: /${{ github.event.repository.name }}
+      vault-provider: ${{ vars.DOKPLOY_VAULT_PROVIDER }}
+      required-env-file: .github/env-required.json
+    secrets:
+      # Only for a repository not on Infisical yet; with INFISICAL_IDENTITY_ID set it stays empty.
+      dokploy-token: ${{ secrets.DOKPLOY_TOKEN }}

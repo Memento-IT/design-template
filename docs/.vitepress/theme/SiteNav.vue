@@ -4,16 +4,15 @@ import { withBase } from "vitepress";
 
 import { cn } from "@memento/ui";
 
-import tokens from "../../../profil/tokens.json";
 import { COMPANY } from "../site";
-import { logoUrl } from "./logos";
+import { siteLogo } from "./logos";
 import { NAV } from "./nav";
 
 /** The menu, in the sidebar on a desktop and in a sheet on a phone. */
 const props = defineProps<{ path: string }>();
 const emit = defineEmits<{ navigate: [] }>();
 
-const logo = { light: logoUrl(tokens.logo.site.light), dark: logoUrl(tokens.logo.site.dark) };
+const logo = { light: siteLogo("light"), dark: siteLogo("dark") };
 const row = "flex min-h-8 items-center gap-2.5 rounded-md px-2.5 text-sm text-sidebar-foreground/80 no-underline outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring max-md:min-h-11";
 const current = (link: string) => props.path === link;
 </script>
@@ -25,16 +24,33 @@ const current = (link: string) => props.path === link;
       :href="withBase('/index.html')"
       @click="emit('navigate')"
     >
-      <img
-        alt=""
-        class="h-7 w-auto max-w-24 object-contain object-left dark:hidden"
-        :src="logo.light"
-      >
-      <img
-        alt=""
-        class="hidden h-7 w-auto max-w-24 object-contain object-left dark:block"
-        :src="logo.dark"
-      >
+      <!-- One logo per theme; a logo made only for the other ground sits on a panel of its own
+           ground (logos.ts). The panel is an inner element: `dark` on the outer one would turn
+           its own `dark:` classes on. -->
+      <span class="shrink-0 dark:hidden">
+        <span
+          class="block"
+          :class="logo.light.panel && [logo.light.panel, 'rounded-md bg-background p-1']"
+        >
+          <img
+            alt=""
+            class="block h-7 w-auto max-w-24 object-contain object-left"
+            :src="logo.light.src"
+          >
+        </span>
+      </span>
+      <span class="hidden shrink-0 dark:block">
+        <span
+          class="block"
+          :class="logo.dark.panel && [logo.dark.panel, 'rounded-md bg-background p-1']"
+        >
+          <img
+            alt=""
+            class="block h-7 w-auto max-w-24 object-contain object-left"
+            :src="logo.dark.src"
+          >
+        </span>
+      </span>
       <span class="leading-tight">
         <span class="block text-sm font-semibold">{{ COMPANY }}</span>
         <span class="block text-xs text-muted-foreground">Design</span>
