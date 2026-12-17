@@ -21,13 +21,32 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
+      # pnpm at the version package.json pins, from its release: under a second, where
+      # pnpm/action-setup installs another one first (4–11 s).
+      - name: pnpm
+        run: |
+          version=$(jq -r '.packageManager | sub("^pnpm@"; "") | sub("\\+.*"; "")' package.json)
+          mkdir -p "$RUNNER_TEMP/pnpm"
+          curl -fsSL "https://github.com/pnpm/pnpm/releases/download/v$version/pnpm-linux-x64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/pnpm"
+          echo "$RUNNER_TEMP/pnpm" >> "$GITHUB_PATH"
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      # Checks the lockfile against minimumReleaseAge: the image build trusts it
+      # (--trust-lockfile), and publishes only if this passed.
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm docs:build
-      - run: pnpm exec playwright install --with-deps chromium
+      # The headless shell only, cached on Playwright's version, and no --with-deps: the runner
+      # image already has Chromium's libraries.
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-shell
+      - run: pnpm exec playwright install --only-shell chromium
       - run: pnpm test:gates
