@@ -34,20 +34,20 @@ never builds on the server.
 
 `release.yml`'s `target` names the Dockerfile's stage. A company's repo keeps the one it uses: a
 public one deletes the `signed-in` stage, `deploy/oauth2-proxy.cfg`, `.github/env-required.json`,
-the deploy job's four env lines and «The sign-in» below; a signed-in one deletes the `public`
+the deploy step's seven env lines and «The sign-in» below; a signed-in one deletes the `public`
 stage and `deploy/nginx.conf`.
 
-- **The suite** (`suite.yml`): `pnpm check`, the site's build and its UI gates. Nothing publishes
+- **The suite** (`suite.yml`): `pnpm check`, the site's build and its UI gates. Nothing deploys
   unless it passed; a PR runs it too when labelled `full-ci`.
-- **The image**: `ghcr.io/<owner>/<repo>/site` (lower case), tagged `latest` and the commit, built
-  from the `Dockerfile`'s stage by the handbook's `publish-image.yml`. Its health check
+- **The image**: `ghcr.io/<owner>/<repo>/site` (lower case), built from the `Dockerfile`'s stage
+  beside the suite and pushed as `ci-<sha>`; once the suite passed, the deploy job tags it
+  `latest` and the commit (a re-tag, not a rebuild). Its health check
   (oauth2-proxy's `/ping`, nginx's index page) has Swarm keep the old container serving until the
   new one answers.
 - **The Dokploy app** (server *TODO*, project *Example*, app «Design»): source *Docker*, image
   `ghcr.io/<owner>/<repo>/site:latest`, registry credentials of a service identity (never a
-  person's login), *Autodeploy* off, port 4180 signed in or 80 public. The handbook's
-  `deploy-dokploy.yml` (`Dr-Wade/dokploy-deploy-action`) triggers the redeploy and waits for its
-  result. Until `DOKPLOY_URL` is set, a push stops after the suite.
+  person's login), *Autodeploy* off, port 4180 signed in or 80 public. The deploy job's
+  `Dr-Wade/dokploy-deploy-action` triggers the redeploy and waits for its result. Until `DOKPLOY_URL` is set, a push stops after the suite.
 
 The workflow's Actions variables, identifiers only:
 

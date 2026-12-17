@@ -120,22 +120,29 @@ dependency with git.
 ```
 
 - **In the image build it is a BuildKit secret**, never a build argument: an argument is kept in
-  the image's history. The handbook's `publish-image.yml` reads it from the same folder and mounts
-  it (`secret-envs`):
+  the image's history. The image job reads it from the same folder before the build and hands it
+  to `build-push-action` (`secret-envs`):
 
 ```yaml
 image:
-  needs: suite
+  runs-on: ubuntu-latest
   permissions: { contents: read, packages: write, id-token: write }
-  uses: Dr-Wade/handbook/.github/workflows/publish-image.yml@workflows-v1
-  with:
-    service: app
-    tag: latest
-    infisical-url: ${{ vars.INFISICAL_URL }}
-    infisical-project-id: ${{ vars.INFISICAL_PROJECT_ID }}
-    infisical-identity-id: ${{ vars.INFISICAL_IDENTITY_ID }}
-    infisical-ci-path: /<the app's repo>
-    secret-envs: design_repo_token=DESIGN_REPO_TOKEN
+  steps:
+    # … checkout, GHCR login, Buildx, as in release.yml
+    - name: CI secrets from Infisical
+      uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
+      with:
+        method: oidc
+        identity-id: ${{ vars.INFISICAL_IDENTITY_ID }}
+        domain: ${{ vars.INFISICAL_URL }}
+        project-id: ${{ vars.INFISICAL_PROJECT_ID }}
+        env-slug: ci
+        secret-path: /<the app's repo>
+    - uses: docker/build-push-action@v7
+      with:
+        push: true
+        tags: ${{ env.IMAGE }}:ci-${{ github.sha }}
+        secret-envs: design_repo_token=DESIGN_REPO_TOKEN
 ```
 
 The build stage has git, and the rewrite lives for the one `RUN` that installs, through git's

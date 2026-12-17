@@ -13,7 +13,9 @@ FROM node:26.12.1-alpine AS build
 WORKDIR /app
 RUN npm install -g "pnpm@12.16.1"
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+# --trust-lockfile: the suite checks this lockfile against minimumReleaseAge in the same run, and
+# nothing publishes unless it passed.
+RUN pnpm install --frozen-lockfile --trust-lockfile
 COPY . .
 RUN pnpm docs:build
 
@@ -23,8 +25,9 @@ COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/docs/.vitepress/dist /usr/share/nginx/html
 EXPOSE 80
 # Swarm keeps the old container serving until the new one answers (deploy.md, «Redeploying
-# without downtime»). 127.0.0.1, not localhost: nginx listens on IPv4 only.
-HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+# without downtime»). 127.0.0.1, not localhost: nginx listens on IPv4 only. Checked every 2 s while
+# it starts, so it takes traffic as soon as it answers (Docker Engine 25+; older ones ignore it).
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --start-interval=2s --retries=3 \
   CMD wget -q --spider http://127.0.0.1/ || exit 1
 
 # Only the company's people: oauth2-proxy signs them in and serves the files itself, one
@@ -37,7 +40,7 @@ COPY --from=build /app/docs/.vitepress/dist /srv/design
 COPY deploy/oauth2-proxy.cfg /etc/oauth2-proxy.cfg
 USER 65532:65532
 EXPOSE 4180
-# /ping is oauth2-proxy's own, answered before any sign-in.
-HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+# /ping is oauth2-proxy's own, answered before any sign-in. Every 2 s while it starts, as above.
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --start-interval=2s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:4180/ping || exit 1
 CMD ["--config=/etc/oauth2-proxy.cfg"]
